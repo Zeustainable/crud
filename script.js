@@ -19,7 +19,7 @@ function renderProducts() {
     leftContainer.innerHTML += `
         <div class="col-12 col-md-6 col-sm-6 mb-4">
         <div class="card h-100">
-            <img src="${product.image}" class="card-img-top" alt="">
+            <img src="${product.image}" class="card-img-top" style="max-width: 300px; max-height: 200px;" alt="">
             <div class="card-body">
                 <h5 class="card-title">${product.name}</h5>
                 <p class="card-text text-muted">${product.description}</p>
@@ -35,7 +35,7 @@ function renderProducts() {
 
     tableBody.innerHTML += `
         <tr>
-        <td><img src="${product.image}" class="rounded" style="width: 60px; height: auto;"></td>
+        <td><img src="${product.image}" class="rounded" style="max-width: 60px; max-height: 40px;"></td>
         <td>${product.name}</td>
         <td>₱ ${product.price}</td>
         <td>${product.description}</td>
@@ -58,19 +58,21 @@ function addProduct() {
     const description = document.getElementById("addProductDescription").value.trim();
     const image = document.getElementById("addProductImage").value.trim();
 
-    if (name && !isNaN(price) && description && image.startsWith("http")) {
-    products.push({ name, price, description, image });
-    renderProducts();
+    if (name && !isNaN(price) && description) {
+        products.push({ name, price, description, image });
+        renderProducts();
 
-    // Clear inputs
-    document.getElementById("addProductName").value = "";
-    document.getElementById("addProductPrice").value = "";
-    document.getElementById("addProductDescription").value = "";
-    document.getElementById("addProductImage").value = "";
+        // Clear inputs
+        document.getElementById("addProductName").value = "";
+        document.getElementById("addProductPrice").value = "";
+        document.getElementById("addProductDescription").value = "";
+        document.getElementById("addProductImage").value = "";
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById("addProductModal")).hide();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById("addProductModal")).hide();
+
+        showToast('success', 'Product Added', 'The product has been successfully added.');
     } else {
-    alert("Fill all fields with valid data!");
+        showToast('error', 'Invalid Input', 'Please fill all fields with valid data!');
     }
 }
 
@@ -89,20 +91,44 @@ function updateProduct() {
     const description = document.getElementById("editProductDescription").value.trim();
     const image = document.getElementById("editProductImage").value.trim();
 
-    if (name && !isNaN(price) && description && image.startsWith("http")) {
-    products[editIndex] = { name, price, description, image };
-    renderProducts();
-    bootstrap.Modal.getOrCreateInstance(document.getElementById("editProductModal")).hide();
+    if (name && !isNaN(price) && description) {
+        products[editIndex] = { name, price, description, image };
+        renderProducts();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById("editProductModal")).hide();
+
+        showToast('success', 'Product Updated', 'The product has been successfully updated.');
     } else {
-    alert("Please fill all fields correctly.");
+        showToast('error', 'Invalid Input', 'Please fill all fields correctly.');
     }
 }
 
 function deleteProduct(idx) {
-    if (confirm("Are you sure you want to delete this product?")) {
-    products.splice(idx, 1);
-    renderProducts();
-    }
+    showConfirmationToast("Delete Product", "Are you sure you want to delete this product?", () => {
+        products.splice(idx, 1);
+        renderProducts();
+        showToast('success', 'Deleted', 'Product has been deleted successfully.');
+    });
+}
+
+function showConfirmationToast(title, message, onConfirm) {
+    iziToast.question({
+        timeout: false,
+        close: false,
+        overlay: true,
+        displayMode: 'once',
+        title: title,
+        message: message,
+        position: 'topCenter',
+        buttons: [
+            ['<button><b>Yes</b></button>', function (instance, toast) {
+                instance.hide({ transitionOut: 'fadeOut' }, toast, 'button');
+                if (typeof onConfirm === 'function') onConfirm();
+            }, true],
+            ['<button>Cancel</button>', function (instance, toast) {
+                instance.hide({ transitionOut: 'fadeOut' }, toast, 'button');
+            }]
+        ]
+    });
 }
 
 document.addEventListener("DOMContentLoaded", renderProducts);
